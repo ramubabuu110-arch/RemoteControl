@@ -1,47 +1,42 @@
 import { Platform } from 'react-native';
 
-export type TvControlResult = string;
-
-const unsupported = (fn: string): Promise<TvControlResult> =>
-  Promise.resolve(`unsupported on ${Platform.OS}: ${fn}`);
-
-// Native module is implemented on Android; this stub covers web/iOS.
-// TODO: replace with requireNativeModule('TvControl') when the native
-// module lands in modules/tv-control/android.
-const TvControl = {
-  goHome(): Promise<TvControlResult> {
-    return unsupported('goHome');
-  },
-  closeAllApps(): Promise<TvControlResult> {
-    return unsupported('closeAllApps');
-  },
-  screenOff(): Promise<TvControlResult> {
-    return unsupported('screenOff');
-  },
-  screenOn(): Promise<TvControlResult> {
-    return unsupported('screenOn');
-  },
-  powerOff(): Promise<TvControlResult> {
-    return unsupported('powerOff');
-  },
-  openAccessibilitySettings(): Promise<TvControlResult> {
-    return unsupported('openAccessibilitySettings');
-  },
-  requestDeviceAdmin(): Promise<TvControlResult> {
-    return unsupported('requestDeviceAdmin');
-  },
-  requestIgnoreBattery(): Promise<TvControlResult> {
-    return unsupported('requestIgnoreBattery');
-  },
-  startKeepAlive(): Promise<TvControlResult> {
-    return unsupported('startKeepAlive');
-  },
-  async isAccessibilityEnabled(): Promise<boolean> {
-    return false;
-  },
-  async isAdminActive(): Promise<boolean> {
-    return false;
-  },
+type Api = {
+  goHome(): Promise<string>;
+  closeAllApps(): Promise<string>;
+  screenOff(): Promise<string>;
+  screenOn(): Promise<string>;
+  powerOff(): Promise<string>;
+  isAccessibilityEnabled(): boolean;
+  isAdminActive(): boolean;
+  openAccessibilitySettings(): void;
+  requestDeviceAdmin(): void;
+  requestIgnoreBattery(): void;
+  startKeepAlive(): void;
 };
 
-export default TvControl;
+const stub: Api = {
+  goHome: async () => 'unsupported',
+  closeAllApps: async () => 'unsupported',
+  screenOff: async () => 'unsupported',
+  screenOn: async () => 'unsupported',
+  powerOff: async () => 'unsupported',
+  isAccessibilityEnabled: () => false,
+  isAdminActive: () => false,
+  openAccessibilitySettings() {},
+  requestDeviceAdmin() {},
+  requestIgnoreBattery() {},
+  startKeepAlive() {},
+};
+
+// Safe everywhere: falls back to the stub on web, iOS, and Expo Go
+let native: Api = stub;
+if (Platform.OS === 'android') {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    native = require('expo-modules-core').requireNativeModule('TvControl') as Api;
+  } catch {
+    native = stub;
+  }
+}
+
+export default native;

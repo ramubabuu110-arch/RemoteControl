@@ -35,7 +35,7 @@ export default function TeacherHome() {
   const load = useCallback(async () => {
     setLoading(true);
     const { data: rooms } = await supabase.from('rooms').select('*').order('created_at');
-    const { data: devices } = await supabase.from('devices').select('*').neq('owner_id', null);
+    const { data: devices } = await supabase.from('devices').select('*').not('owner_id', 'is', null);
     const roomList = (rooms ?? []) as DbRoom[];
     const deviceList = (devices ?? []) as DbDevice[];
     setRows(

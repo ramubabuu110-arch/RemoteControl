@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter } from 'expo-router';
 import { Check } from 'lucide-react-native';
 import TvControl from '@/modules/tv-control';
 import { useTheme } from '@/lib/theme';
+const FLAGS_KEY = 'tv_setup_flags';
 
 type Ticks = { a11y: boolean; admin: boolean; battery: boolean; keepAlive: boolean };
 
@@ -14,12 +16,19 @@ export default function TvSetup() {
   const [busy, setBusy] = useState<string | null>(null);
   const [checked, setChecked] = useState(false);
 
-  const refresh = async () => {
+    const refresh = async () => {
+    // Web/iOS preview has no native module: skip setup
+    if (Platform.OS !== 'android') {
+      router.replace('/(tv)/main');
+      return;
+    }
     const [a11y, admin] = await Promise.all([
       TvControl.isAccessibilityEnabled(),
       TvControl.isAdminActive(),
     ]);
-    setTicks((t) => ({ ...t, a11y, admin }));
+    const raw = await AsyncStorage.getItem(FLAGS_KEY);
+    const saved = raw ? JSON.parse(raw) : {};
+    setTicks({ a11y, admin, battery: !!saved.battery, keepAlive: !!saved.keepAlive });
     setChecked(true);
   };
 
@@ -35,10 +44,16 @@ export default function TvSetup() {
     }
   }, [checked, allGreen, router]);
 
-  const run = async (key: keyof Ticks, fn: () => Promise<unknown>) => {
+    const run = async (key: keyof Ticks, fn: () => Promise<unknown>) => {
     setBusy(key);
     try {
       await fn();
+      // Battery and keep-alive can't be detected, so remember that they were done
+      if (key === 'battery' || key === 'keepAlive') {
+        const raw = await AsyncStorage.getItem(FLAGS_KEY);
+        const saved = raw ? JSON.parse(raw) : {};
+        await AsyncStorage.setItem(FLAGS_KEY, JSON.stringify({ ...saved, [key]: true }));
+      }
     } finally {
       setBusy(null);
       refresh();

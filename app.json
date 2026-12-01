@@ -1,14 +1,18 @@
 {
   "expo": {
-    "name": "bolt-expo-nativewind",
-    "slug": "bolt-expo-nativewind",
+    "name": "Classroom TV Remote",
+    "slug": "classroom-tv-remote",
     "version": "1.0.0",
-    "orientation": "portrait",
+    "orientation": "default",
     "icon": "./assets/images/icon.png",
-    "scheme": "myapp",
+    "scheme": "classroomtv",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.ramubabuu.classroomremote"
+    },
+    "android": {
+      "package": "com.ramubabuu.classroomremote"
     },
     "web": {
       "bundler": "metro",
@@ -20,7 +24,11 @@
       "expo-font",
       "expo-web-browser",
       "expo-splash-screen",
-      "expo-status-bar"
+      "expo-status-bar",
+      [
+        "expo-camera",
+        { "cameraPermission": "Allow the app to use the camera to scan the TV's QR code." }
+      ]
     ],
     "experiments": {
       "typedRoutes": true
