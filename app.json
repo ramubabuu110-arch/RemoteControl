@@ -12,7 +12,11 @@
       "bundleIdentifier": "com.ramubabuu.classroomremote"
     },
     "android": {
-      "package": "com.ramubabuu.classroomremote"
+      "package": "com.ramubabuu.classroomremote",
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "web": {
       "bundler": "metro",
@@ -27,11 +31,24 @@
       "expo-status-bar",
       [
         "expo-camera",
-        { "cameraPermission": "Allow the app to use the camera to scan the TV's QR code." }
+        {
+          "cameraPermission": "Allow the app to use the camera to scan the TV's QR code."
+        }
       ]
     ],
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "fd6085d4-2ff6-4e93-8be4-6997a4407cae"
+      }
+    },
+    "owner": "remotecontrol10"
   }
 }
